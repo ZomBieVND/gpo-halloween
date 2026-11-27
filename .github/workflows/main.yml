@@ -1,6 +1,9 @@
 name: Build installer
 on: workflow_dispatch
 
+env:
+  KEYPASS: gpo-halloween-local
+
 jobs:
   build:
     runs-on: windows-latest
@@ -22,16 +25,16 @@ jobs:
       - name: Tao khoa ky cap nhat
         shell: pwsh
         run: |
-          npx tauri signer generate -w "$env:RUNNER_TEMP/k.key" --ci -p ""
+          npx tauri signer generate -w "$env:RUNNER_TEMP/k.key" --ci -p "$env:KEYPASS"
           $k = (Get-Content "$env:RUNNER_TEMP/k.key" -Raw).Trim()
           "TAURI_SIGNING_PRIVATE_KEY=$k" >> $env:GITHUB_ENV
 
       - name: Build
         run: npm run app:build
         env:
-          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ""
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ env.KEYPASS }}
 
       - uses: actions/upload-artifact@v4
         with:
           name: GPO-Halloween-installer
-          path: src-tauri/target/release/bundle/nsis/*-setup.exe
+          path: src-tauri/target/release/bundle/nsis/*-s
